@@ -46,8 +46,11 @@ export async function takeScreenshotAndUpload(
       `screenshot-${urlHostName}`,
     );
   } catch (error) {
-    console.error("Error taking and uploading screenshot:", error);
-    throw error;
+    // Screenshots are a best-effort enhancement for image selection.
+    // If a site blocks headless browsing or intermittently resets connections,
+    // we should proceed without a screenshot rather than failing the entire run.
+    console.error("Error taking and uploading screenshot (continuing):", error);
+    return undefined;
   }
 }
 

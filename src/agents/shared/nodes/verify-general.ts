@@ -42,23 +42,33 @@ type UrlContents = {
 };
 
 async function getUrlContentsFunc(url: string): Promise<UrlContents> {
-  const loader = new FireCrawlLoader({
-    url,
-    mode: "scrape",
-    params: {
-      formats: ["markdown", "screenshot"],
-    },
-  });
-  const docs = await loader.load();
+  // FireCrawl is optional. If it's not configured or errors, fall back to basic HTML fetch.
+  if (process.env.FIRECRAWL_API_KEY) {
+    try {
+      const loader = new FireCrawlLoader({
+        url,
+        mode: "scrape",
+        params: {
+          formats: ["markdown", "screenshot"],
+        },
+      });
+      const docs = await loader.load();
 
-  const docsText = docs.map((d) => d.pageContent).join("\n");
-  if (docsText.length) {
-    return {
-      content: docsText,
-      imageUrls: docs.flatMap(
-        (d) => getImagesFromFireCrawlMetadata(d.metadata) || [],
-      ),
-    };
+      const docsText = docs.map((d) => d.pageContent).join("\n");
+      if (docsText.length) {
+        return {
+          content: docsText,
+          imageUrls: docs.flatMap(
+            (d) => getImagesFromFireCrawlMetadata(d.metadata) || [],
+          ),
+        };
+      }
+    } catch (e) {
+      console.warn("FireCrawl scrape failed; falling back to HTML fetch", {
+        url,
+        error: e instanceof Error ? e.message : String(e),
+      });
+    }
   }
 
   const text = await getPageText(url);

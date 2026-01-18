@@ -1,7 +1,7 @@
 import { LangGraphRunnableConfig } from "@langchain/langgraph";
 import { GeneratePostAnnotation } from "../../generate-post-state.js";
-import { ChatAnthropic } from "@langchain/anthropic";
 import { GENERATE_REPORT_PROMPT } from "./prompts.js";
+import { getDefaultChatModel } from "../../../llm.js";
 
 /**
  * Parse the LLM generation to extract the report from inside the <report> tag.
@@ -36,8 +36,7 @@ export async function generateContentReport(
     );
   }
 
-  const reportModel = new ChatAnthropic({
-    model: "claude-sonnet-4-5",
+  const reportModel = getDefaultChatModel({
     temperature: 0,
   });
 

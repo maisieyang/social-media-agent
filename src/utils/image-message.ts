@@ -43,9 +43,11 @@ export async function getImageMessageContents(
           text: `The below image is index ${baseIndex + chunkIndex}`,
         },
         {
-          type: "media",
-          mimeType,
-          fileUri: cleanedFileUri,
+          // OpenAI-compatible multimodal format (also supported by DashScope compatible-mode).
+          type: "image_url",
+          image_url: {
+            url: cleanedFileUri,
+          },
         },
       ];
     },

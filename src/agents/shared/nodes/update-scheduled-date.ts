@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { ChatAnthropic } from "@langchain/anthropic";
 import { toZonedTime } from "date-fns-tz";
 import { DateType } from "../../types.js";
 import { timezoneToUtc } from "../../../utils/date.js";
+import { getDefaultChatModel } from "../../llm.js";
 
 const SCHEDULE_POST_DATE_PROMPT = `You're an intelligent AI assistant tasked with extracting the date to schedule a social media post from the user's message.
 
@@ -43,8 +43,7 @@ export async function updateScheduledDate(
   if (!state.userResponse) {
     throw new Error("No user response found");
   }
-  const model = new ChatAnthropic({
-    model: "claude-sonnet-4-5",
+  const model = getDefaultChatModel({
     temperature: 0.5,
   }).withStructuredOutput(scheduleDateSchema, {
     name: "scheduleDate",

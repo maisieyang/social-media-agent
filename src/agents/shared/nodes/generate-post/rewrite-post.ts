@@ -1,7 +1,7 @@
 import { Client } from "@langchain/langgraph-sdk";
 import { LangGraphRunnableConfig } from "@langchain/langgraph";
 import { BaseGeneratePostState, BaseGeneratePostUpdate } from "./types.js";
-import { ChatAnthropic } from "@langchain/anthropic";
+import { getDefaultChatModel } from "../../../llm.js";
 import {
   getReflectionsPrompt,
   REFLECTIONS_PROMPT,
@@ -60,8 +60,7 @@ export async function rewritePost<
     throw new Error("No user response found");
   }
 
-  const rewritePostModel = new ChatAnthropic({
-    model: "claude-sonnet-4-5",
+  const rewritePostModel = getDefaultChatModel({
     temperature: 0.5,
   });
 

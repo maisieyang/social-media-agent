@@ -1,7 +1,7 @@
-import { ChatVertexAI } from "@langchain/google-vertexai-web";
 import { FindAndGenerateImagesAnnotation } from "../find-and-generate-images-graph.js";
 import { chunkArray, imageUrlToBuffer, isValidUrl } from "../../utils.js";
 import { getImageMessageContents } from "../../../utils/image-message.js";
+import { getDefaultChatModel } from "../../llm.js";
 
 const VALIDATE_IMAGES_PROMPT = `You are an advanced AI assistant tasked with validating image options for a social media post.
 Your goal is to identify which images from a given set are relevant to the post, based on the content of the post and an associated marketing report.
@@ -132,9 +132,10 @@ export async function validateImages(
 }> {
   const { imageOptions, report, post } = state;
 
-  const model = new ChatVertexAI({
-    model: "gemini-2.5-pro",
+  const model = getDefaultChatModel({
+    model: process.env.VISION_LLM_MODEL ?? "qwen3-vl-plus",
     temperature: 0,
+    streaming: false,
   });
 
   const { imageOptions: imagesWithoutProtected, returnEarly } =
@@ -181,11 +182,12 @@ export async function validateImages(
       const globalIndices = chunkAnalysis.map((index) => index + baseIndex);
       allIrrelevantIndices = [...allIrrelevantIndices, ...globalIndices];
     } catch (error) {
+      const imageUrls = imageMessages
+        .filter((m: any) => m?.type === "image_url" && m?.image_url?.url)
+        .map((m: any) => m.image_url.url)
+        .join(", ");
       console.error(
-        `Failed to validate images.\nImage URLs: ${imageMessages
-          .filter((m) => m.fileUri)
-          .map((m) => m.fileUri)
-          .join(", ")}\n\nError:`,
+        `Failed to validate images.\nImage URLs: ${imageUrls}\n\nError:`,
         error,
       );
       // Add all indices from the failed chunk to allIrrelevantIndices

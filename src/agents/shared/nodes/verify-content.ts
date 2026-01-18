@@ -1,6 +1,6 @@
-import { ChatAnthropic } from "@langchain/anthropic";
 import { traceable } from "langsmith/traceable";
 import { z } from "zod";
+import { getDefaultChatModel } from "../../llm.js";
 
 const RELEVANCY_SCHEMA = z
   .object({
@@ -24,8 +24,7 @@ async function verifyContentIsRelevantFunc(
     schema: z.ZodType<z.infer<typeof RELEVANCY_SCHEMA>>;
   },
 ): Promise<boolean> {
-  const relevancyModel = new ChatAnthropic({
-    model: "claude-sonnet-4-5",
+  const relevancyModel = getDefaultChatModel({
     temperature: 0,
     // TODO: Type casting as any here shouldn't be required...
   }).withStructuredOutput(args.schema as any, {

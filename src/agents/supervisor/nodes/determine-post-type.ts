@@ -1,6 +1,6 @@
-import { ChatAnthropic } from "@langchain/anthropic";
 import { SupervisorState } from "../supervisor-state.js";
 import { z } from "zod";
+import { getDefaultChatModel } from "../../llm.js";
 
 const DETERMINE_POST_TYPE_PROMPT = `You're a highly skilled marketer, working to craft new social media content for your Twitter & LinkedIn pages.
 You're given a report (or reports) on a technical AI topic. Based on the report(s), you should determine if this report should be used to generate a long form 'thread' like post, or a shorter, more concise and straightforward post.
@@ -66,8 +66,7 @@ Please take your time, and identify the best type of post to generate for these 
 export async function determinePostType(
   state: SupervisorState,
 ): Promise<Partial<SupervisorState>> {
-  const model = new ChatAnthropic({
-    model: "claude-sonnet-4-5",
+  const model = getDefaultChatModel({
     temperature: 0,
   }).withStructuredOutput(postTypeSchema, {
     name: "postType",

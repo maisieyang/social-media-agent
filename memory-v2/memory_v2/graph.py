@@ -1,8 +1,9 @@
 """The reflection graph."""
 
+import os
 from typing import Any, Dict
 
-from langchain_anthropic import ChatAnthropic
+from langchain_openai import ChatOpenAI
 from langgraph.graph import StateGraph
 from langgraph.store.base import BaseStore
 from langmem.prompts.looping import (
@@ -39,7 +40,19 @@ async def aput_reflections(store: BaseStore, reflections: str) -> None:
 
 async def reflection(state: State, store: BaseStore) -> Dict[str, Any]:
     """Process reflection and update rules based on user interaction."""
-    model = ChatAnthropic(model="claude-3-5-sonnet-latest", temperature=0)
+    dashscope_base_url = os.getenv(
+        "DASHSCOPE_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    )
+    dashscope_api_key = os.getenv("DASHSCOPE_API_KEY")
+    if not dashscope_api_key:
+        raise ValueError("Missing DASHSCOPE_API_KEY in environment.")
+
+    model = ChatOpenAI(
+        model=os.getenv("DEFAULT_LLM_MODEL", "qwen3-max"),
+        api_key=dashscope_api_key,
+        base_url=dashscope_base_url,
+        temperature=0,
+    )
 
     current_reflections_prompt = await aget_reflections(store)
 

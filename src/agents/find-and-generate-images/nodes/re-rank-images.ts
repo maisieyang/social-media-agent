@@ -1,7 +1,7 @@
-import { ChatVertexAI } from "@langchain/google-vertexai-web";
 import { FindAndGenerateImagesAnnotation } from "../find-and-generate-images-graph.js";
 import { chunkArray, getMimeTypeFromUrl } from "../../utils.js";
 import { getImageMessageContents } from "../../../utils/image-message.js";
+import { getDefaultChatModel } from "../../llm.js";
 
 const RE_RANK_IMAGES_PROMPT = `You're a highly regarded marketing employee, working on crafting thoughtful and engaging content for your company's LinkedIn and Twitter pages.
 
@@ -73,9 +73,10 @@ export async function reRankImages(
     };
   }
 
-  const model = new ChatVertexAI({
-    model: "gemini-2.5-pro",
+  const model = getDefaultChatModel({
+    model: process.env.VISION_LLM_MODEL ?? "qwen3-vl-plus",
     temperature: 0,
+    streaming: false,
   });
 
   // Split images into chunks of 5
@@ -113,11 +114,12 @@ export async function reRankImages(
       const globalIndices = chunkAnalysis.map((index) => index + baseIndex);
       reRankedIndices = [...reRankedIndices, ...globalIndices];
     } catch (error) {
+      const imageUrls = imageMessages
+        .filter((m: any) => m?.type === "image_url" && m?.image_url?.url)
+        .map((m: any) => m.image_url.url)
+        .join(", ");
       console.error(
-        `Failed to re-rank images.\nImage URLs: ${imageMessages
-          .filter((m) => m.fileUri)
-          .map((m) => m.fileUri)
-          .join(", ")}\n\nError:`,
+        `Failed to re-rank images.\nImage URLs: ${imageUrls}\n\nError:`,
         error,
       );
       // Add all indices from the failed chunk to allIrrelevantIndices

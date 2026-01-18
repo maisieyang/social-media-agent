@@ -1,8 +1,8 @@
 import { traceable } from "langsmith/traceable";
-import { ChatVertexAI } from "@langchain/google-vertexai-web";
 import { chunkArray, imageUrlToBuffer, isValidUrl } from "../../utils.js";
 import { RepurposerState } from "../types.js";
 import { getImageMessageContents } from "../../../utils/image-message.js";
+import { getDefaultChatModel } from "../../llm.js";
 
 const VALIDATE_IMAGES_PROMPT = `You are an advanced AI assistant tasked with validating image options to be included in context when generating a marketing report for a social media campaign.
 Your task is to identify which images extracted from a blog/webpage are relevant to the marketing campaign, and will be useful when writing a marketing report.
@@ -169,9 +169,10 @@ export async function validateImages(state: RepurposerState): Promise<{
 }> {
   const { imageOptions, originalContent } = state;
 
-  const model = new ChatVertexAI({
-    model: "gemini-2.5-pro",
+  const model = getDefaultChatModel({
+    model: process.env.VISION_LLM_MODEL ?? "qwen3-vl-plus",
     temperature: 0,
+    streaming: false,
   });
 
   const { imageOptions: imagesWithoutProtected, returnEarly } =
@@ -218,11 +219,12 @@ export async function validateImages(state: RepurposerState): Promise<{
         ...(await extractIndicesFromText(response.content as string)),
       ];
     } catch (error) {
+      const imageUrls = imageMessages
+        .filter((m: any) => m?.type === "image_url" && m?.image_url?.url)
+        .map((m: any) => m.image_url.url)
+        .join(", ");
       console.error(
-        `Failed to validate images.\nImage URLs: ${imageMessages
-          .filter((m) => m.fileUri)
-          .map((m) => m.fileUri)
-          .join(", ")}\n\nError:`,
+        `Failed to validate images.\nImage URLs: ${imageUrls}\n\nError:`,
         error,
       );
     }

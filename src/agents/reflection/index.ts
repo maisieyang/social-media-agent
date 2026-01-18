@@ -84,7 +84,7 @@ async function reflection(
       threads,
     },
     config: {
-      configurable: { model: "claude-sonnet-4-5", kind: "metaprompt" },
+      configurable: { model: process.env.DEFAULT_LLM_MODEL ?? "qwen3-max", kind: "metaprompt" },
     },
   });
 

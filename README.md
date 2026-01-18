@@ -6,22 +6,36 @@ This repository contains an 'agent' which can take in a URL, and generate a Twit
 
 ## Table of contents
 
+- [Social Media Agent](#social-media-agent)
+  - [Table of contents](#table-of-contents)
 - [Quickstart](#quickstart)
-  - [Environment variables](#set-environment-variables)
-  - [LangGraph Server](#start-the-langgraph-server)
-- [Full setup](#advanced-setup)
-  - [Environment variables](#set-environment-variables-1)
-  - [Authentication](#setup-authentication)
-  - [Supabase](#setup-supabase)
-  - [Slack](#setup-slack)
-  - [GitHub](#setup-github)
+  - [Setup Instructions](#setup-instructions)
+    - [Clone the repository:](#clone-the-repository)
+    - [Install dependencies:](#install-dependencies)
+    - [Set environment variables.](#set-environment-variables)
+    - [Install LangGraph CLI](#install-langgraph-cli)
+    - [Start the LangGraph server:](#start-the-langgraph-server)
+- [Advanced Setup](#advanced-setup)
+  - [Setup Instructions](#setup-instructions-1)
+    - [Clone the repository:](#clone-the-repository-1)
+    - [Install dependencies:](#install-dependencies-1)
+    - [Set environment variables.](#set-environment-variables-1)
+    - [Setup authentication](#setup-authentication)
+      - [Arcade setup](#arcade-setup)
+      - [Twitter app setup](#twitter-app-setup)
+      - [LinkedIn app setup](#linkedin-app-setup)
+    - [Setup Supabase](#setup-supabase)
+    - [Setup Slack](#setup-slack)
+    - [Setup GitHub](#setup-github)
 - [Usage](#usage)
   - [Generate Post](#generate-post)
   - [Setup Crons](#setup-crons)
+    - [Slack Setup](#slack-setup)
   - [Prebuilt Scripts](#prebuilt-scripts)
 - [Setup Agent Inbox](#setup-agent-inbox)
   - [Using the deployed inbox](#using-the-deployed-inbox)
   - [Using the local inbox](#using-the-local-inbox)
+  - [Using the Agent Inbox with a graph deployed on LangGraph Platform](#using-the-agent-inbox-with-a-graph-deployed-on-langgraph-platform)
 - [Customization](#customization)
   - [Prompts](#prompts)
   - [Post Style](#post-style)
@@ -110,7 +124,13 @@ pip install langgraph-cli
 Then run the following command to check the CLI is installed:
 
 ```bash
-langgraph --version
+langgraph --help
+```
+
+If you want to confirm the installed version, use:
+
+```bash
+python -m pip show langgraph-cli
 ```
 
 Click [here](https://langchain-ai.github.io/langgraph/cloud/reference/cli/) to read the full download instructions for the LangGraph CLI.
@@ -131,6 +151,13 @@ npx @langchain/langgraph-cli dev --port 54367
 
 > [!NOTE]
 > The first time running this command (or if a new version of `@langchain/langgraph-cli` has been released), it will ask you to accept an install for the CLI. Enter `y` to accept.
+>
+> If you see `npm error Unsupported URL Type "workspace:": workspace:*`, the latest `@langchain/langgraph-cli` release is not installable via `npm/npx` on your machine.
+> Use the legacy pinned script instead:
+>
+> ```bash
+> yarn langgraph:in_mem:up:legacy
+> ```
 
 Once the server is ready, you can execute the following command to generate a post:
 
@@ -179,7 +206,7 @@ cd social-media-agent
 ### Install dependencies:
 
 ```bash
-yarn install
+yarn install 
 ```
 
 ### Set environment variables.

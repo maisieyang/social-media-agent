@@ -1,8 +1,8 @@
-import { ChatOpenAI } from "@langchain/openai";
 import { GenerateReportState } from "../state.js";
 import { GENERATE_REPORT_PROMPT_O1 } from "../prompts.js";
 import { TweetsGroupedByContent } from "../../curate-data/types.js";
 import { formatImageMessages } from "../utils.js";
+import { getDefaultChatModel } from "../../llm.js";
 
 interface FormatReportPromptParams {
   pageContents?: string[];
@@ -78,8 +78,7 @@ export async function generateReport(
     tweetGroup: state.tweetGroup,
   });
 
-  const reportO1Model = new ChatOpenAI({
-    model: "o1",
+  const reportModel = getDefaultChatModel({
     streaming: false,
   });
 
@@ -92,7 +91,7 @@ export async function generateReport(
     ? formatImageMessages(state.imageOptions)
     : undefined;
 
-  const report = await reportO1Model.invoke([
+  const report = await reportModel.invoke([
     {
       role: "system",
       content: formattedReportPrompt,

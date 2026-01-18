@@ -10,5 +10,6 @@
     "Supabase",
     "Userless"
   ],
-  "python.languageServer": "None"
+  "python.languageServer": "None",
+  "deepscan.ignoreConfirmWarning": true
 }

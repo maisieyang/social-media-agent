@@ -1,6 +1,6 @@
-import { ChatOpenAI } from "@langchain/openai";
 import { RepurposerState } from "../types.js";
 import { formatReportForPrompt } from "../utils.js";
+import { getDefaultChatModel } from "../../llm.js";
 
 const GENERATE_CAMPAIGN_PLAN_PROMPT = `You're a highly skilled marketing professional, working on crafting a thoughtful and detailed marketing campaign plan for a new series of posts for your Twitter and LinkedIn pages.
 
@@ -72,8 +72,7 @@ some details text here
 export async function generateCampaignPlan(
   state: RepurposerState,
 ): Promise<Partial<RepurposerState>> {
-  const model = new ChatOpenAI({
-    model: "o1",
+  const model = getDefaultChatModel({
     streaming: false,
   });
 

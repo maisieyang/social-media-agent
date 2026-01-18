@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { SupervisorState } from "../supervisor-state.js";
-import { ChatVertexAI } from "@langchain/google-vertexai-web";
+import { getDefaultChatModel } from "../../llm.js";
 
 const IDENTIFY_SIMILAR_REPORTS_PROMPT = `You are an advanced AI assistant tasked with identifying similar reports based on key details.
 
@@ -91,9 +91,9 @@ function processGroupedReports(
 export async function groupReports(
   state: SupervisorState,
 ): Promise<Partial<SupervisorState>> {
-  const model = new ChatVertexAI({
-    model: "gemini-2.5-pro",
+  const model = getDefaultChatModel({
     temperature: 0,
+    streaming: false,
   }).withStructuredOutput(responseSchema, {
     name: "groupSimilarReports",
   });

@@ -107,15 +107,63 @@ export async function getPageText(url: string): Promise<string | undefined> {
     // Validate URL
     new URL(url); // Will throw if URL is invalid
 
-    const response = await fetch(url, {
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
-      },
-    });
+    const timeoutMs = Number(process.env.PAGE_FETCH_TIMEOUT_MS ?? 20_000);
+    const retries = Number(process.env.PAGE_FETCH_RETRIES ?? 2);
 
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+    let response: Response | undefined;
+    let lastError: unknown;
+
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        response = await fetch(url, {
+          headers: {
+            "User-Agent":
+              "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+          },
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          // Retry on transient HTTP failures
+          if (
+            attempt < retries &&
+            (response.status === 429 || (response.status >= 500 && response.status <= 599))
+          ) {
+            await new Promise((r) => setTimeout(r, 250 * Math.pow(2, attempt)));
+            continue;
+          }
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        break;
+      } catch (e) {
+        lastError = e;
+        const msg = e instanceof Error ? e.message : String(e);
+        const isAbort =
+          e instanceof Error &&
+          (e.name === "AbortError" || msg.toLowerCase().includes("aborted"));
+        const isFetchFailed =
+          e instanceof Error &&
+          (msg === "fetch failed" || msg.toLowerCase().includes("fetch failed"));
+
+        // Retry on transient network failures / timeouts
+        if (attempt < retries && (isAbort || isFetchFailed)) {
+          await new Promise((r) => setTimeout(r, 250 * Math.pow(2, attempt)));
+          continue;
+        }
+
+        throw e;
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    if (!response) {
+      throw lastError instanceof Error
+        ? lastError
+        : new Error(`Failed to fetch ${url}`);
     }
 
     const html = await response.text();

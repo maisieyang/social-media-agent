@@ -1,8 +1,8 @@
-import { ChatAnthropic } from "@langchain/anthropic";
 import { getPrompts } from "../../generate-post/prompts/index.js";
 import { RepurposerState } from "../types.js";
 import { z } from "zod";
 import { formatReportForPrompt } from "../utils.js";
+import { getDefaultChatModel } from "../../llm.js";
 
 export const POST_STRUCTURE_INSTRUCTIONS = `The post should have three main sections, outlined below:
 <structure-instructions>
@@ -95,8 +95,7 @@ export async function generatePosts(
       ),
   });
 
-  const model = new ChatAnthropic({
-    model: "claude-sonnet-4-5",
+  const model = getDefaultChatModel({
     temperature: 0.5,
   }).bindTools([
     {

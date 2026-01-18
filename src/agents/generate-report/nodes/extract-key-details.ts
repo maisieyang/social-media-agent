@@ -1,8 +1,8 @@
-import { ChatOpenAI } from "@langchain/openai";
 import { GenerateReportState } from "../state.js";
 import { EXTRACT_KEY_DETAILS_PROMPT } from "../prompts.js";
 import { TweetsGroupedByContent } from "../../curate-data/types.js";
 import { formatImageMessages } from "../utils.js";
+import { getDefaultChatModel } from "../../llm.js";
 
 const formatKeyDetailsPrompt = (
   pageContents: string[],
@@ -57,8 +57,7 @@ export async function extractKeyDetails(
     state.tweetGroup,
   );
 
-  const model = new ChatOpenAI({
-    model: "o1",
+  const model = getDefaultChatModel({
     streaming: false,
   });
 
